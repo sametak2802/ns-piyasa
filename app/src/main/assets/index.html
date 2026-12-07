@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NS Piyasa</title>
+<style>
+  :root{
+    --bg:#0b0f14; --panel:#121820; --panel2:#18202b; --line:#243040;
+    --text:#e8eef5; --dim:#8a98a8; --up:#22c55e; --down:#ef4444; --gold:#f5c542;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px}
+  body{padding-bottom:72px}
+  .num{font-variant-numeric:tabular-nums}
+  header{padding:18px 16px 10px;background:linear-gradient(180deg,#121a24,#0b0f14)}
+  .brand{display:flex;align-items:center;justify-content:space-between}
+  .brand h1{margin:0;font-size:22px;letter-spacing:.5px}
+  .brand h1 span{color:var(--gold)}
+  .live{font-size:12px;color:var(--dim);display:flex;align-items:center;gap:6px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--up);box-shadow:0 0 8px var(--up);animation:p 1.6s infinite}
+  .dot.off{background:var(--down);box-shadow:0 0 8px var(--down)}
+  @keyframes p{50%{opacity:.35}}
+  .countdown{margin-top:12px;display:flex;gap:8px}
+  .cd{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center}
+  .cd b{display:block;font-size:20px}
+  .cd small{color:var(--dim);font-size:11px}
+  .sub{color:var(--dim);font-size:12px;margin-top:8px;text-align:center}
+
+  .ticker{overflow:hidden;white-space:nowrap;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#0e141b}
+  .ticker-in{display:inline-block;padding:8px 0;animation:kay 40s linear infinite}
+  .ticker-in span{margin:0 14px;font-size:13px}
+  @keyframes kay{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  main{padding:12px}
+  .tab{display:none}.tab.on{display:block}
+  h2{font-size:15px;color:var(--dim);font-weight:600;margin:14px 4px 8px}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;position:relative;overflow:hidden}
+  .card.lead{border-color:#6b5a1e;box-shadow:0 0 0 1px #6b5a1e inset}
+  .row{display:flex;align-items:center;gap:12px}
+  .rank{font-size:13px;color:var(--dim);width:18px;text-align:center}
+  .emo{font-size:30px;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--panel2)}
+  .name{font-weight:700;font-size:16px}
+  .think{color:var(--dim);font-size:12.5px;margin-top:3px;line-height:1.35}
+  .val{margin-left:auto;text-align:right}
+  .val b{display:block;font-size:17px}
+  .up{color:var(--up)}.down{color:var(--down)}
+  .bar{height:4px;border-radius:4px;background:var(--panel2);margin-top:12px;display:flex;overflow:hidden}
+  .bar i{display:block;height:100%}
+  .legend{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:8px;font-size:11.5px;color:var(--dim)}
+  .legend em{font-style:normal;display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+  .detail{display:none;margin-top:12px;border-top:1px dashed var(--line);padding-top:10px;font-size:13px}
+  .card.open .detail{display:block}
+  .kv{display:flex;justify-content:space-between;padding:3px 0;color:var(--dim)}
+  .kv b{color:var(--text);font-weight:600}
+  .crown{position:absolute;top:8px;right:12px;font-size:14px}
+
+  canvas{width:100%;display:block}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+  .chip{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:20px;padding:6px 12px;font-size:13px}
+  .chip.on{background:#1f2c3b;border-color:#3b82f6}
+
+  .log{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:13px;line-height:1.4}
+  .log .t{color:var(--dim);font-size:11.5px;margin-bottom:3px}
+  .log.rapor{border-color:#6b5a1e;background:#1a1708}
+  .tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;margin-right:6px}
+  .tag.AL{background:#0f3d23;color:var(--up)}.tag.SAT{background:#45161a;color:var(--down)}
+
+  .price{display:flex;justify-content:space-between;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+  .price .n{font-weight:600}
+  .price .s{font-size:12px;color:var(--dim)}
+
+  nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0e141b;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  nav button{flex:1;background:none;border:0;color:var(--dim);padding:10px 0 12px;font-size:11.5px}
+  nav button div{font-size:20px;margin-bottom:2px}
+  nav button.on{color:var(--gold)}
+  .refresh{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:6px 10px;font-size:12px}
+  .empty{color:var(--dim);text-align:center;padding:40px 10px}
+  .winner{text-align:center;padding:16px;border-radius:16px;background:linear-gradient(135deg,#3a2e07,#1a1708);border:1px solid #6b5a1e;margin-bottom:12px}
+  .winner b{font-size:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>NS <span>Piyasa</span></h1>
+    <button class="refresh" onclick="yukle(true)">↻ Yenile</button>
+  </div>
+  <div class="live"><i class="dot" id="dot"></i><span id="durumYazi">Yükleniyor…</span></div>
+  <div class="countdown" id="cd"></div>
+  <div class="sub" id="sub"></div>
+</header>
+<div class="ticker"><div class="ticker-in num" id="ticker"></div></div>
+
+<main>
+  <section class="tab on" id="t-yaris">
+    <div id="winner"></div>
+    <div id="liste"><div class="empty">Veriler geliyor…</div></div>
+  </section>
+
+  <section class="tab" id="t-grafik">
+    <h2>Botların değeri (TL)</h2>
+    <div class="chips" id="aralik">
+      <button class="chip" data-s="6">6 saat</button>
+      <button class="chip" data-s="24">1 gün</button>
+      <button class="chip on" data-s="0">Tümü</button>
+    </div>
+    <div class="card"><canvas id="cv" height="260"></canvas><div class="legend" id="cvLeg"></div></div>
+    <h2>Fiyat grafiği</h2>
+    <div class="chips" id="fsec"></div>
+    <div class="card"><canvas id="cv2" height="200"></canvas></div>
+  </section>
+
+  <section class="tab" id="t-gunluk">
+    <div class="chips" id="gfiltre"></div>
+    <div id="gunluk"></div>
+  </section>
+
+  <section class="tab" id="t-piyasa">
+    <h2>Canlı fiyatlar (TL)</h2>
+    <div id="fiyatlar"></div>
+    <h2>Kurallar</h2>
+    <div class="log">Her bot sanal 100.000 TL ile başladı. Alırken satış fiyatından, satarken alış fiyatından işlem yapılır. BIST ve kriptoda %0,1 komisyon kesilir. Bot GitHub'da yaklaşık 5 dakikada bir uyanıp karar verir. Tamamen eğlence, yatırım tavsiyesi değildir.</div>
+  </section>
+</main>
+
+<nav>
+  <button class="on" data-t="yaris"><div>🏁</div>Yarış</button>
+  <button data-t="grafik"><div>📈</div>Grafik</button>
+  <button data-t="gunluk"><div>📓</div>Günlük</button>
+  <button data-t="piyasa"><div>💱</div>Piyasa</button>
+</nav>
+
+<script>
+const BASE = "https://raw.githubusercontent.com/sametak2802/ns-piyasa/main/data/";
+const AD = {USD:"Dolar",EUR:"Euro",ALTIN:"Gram Altın",GUMUS:"Gram Gümüş",BIST:"BIST 100",BTC:"Bitcoin",ETH:"Ethereum",TL:"TL nakit"};
+const RENK_V = {USD:"#22c55e",EUR:"#3b82f6",ALTIN:"#f5c542",GUMUS:"#cbd5e1",BIST:"#a855f7",BTC:"#f7931a",ETH:"#8b9cf7",TL:"#475569"};
+let D = null, G = null, L = [], I = [];
+let aralik = 0, fiyatSecim = "ALTIN", gFiltre = "hepsi";
+const acik = new Set();
+
+const fmt = (x, d=2) => (x==null||isNaN(x)) ? "-" : Number(x).toLocaleString("tr-TR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const tl = x => fmt(x) + " TL";
+const yuzde = x => (x>=0?"+":"") + fmt(x, 2) + "%";
+const sinif = x => x>0 ? "up" : x<0 ? "down" : "";
+const tarih = s => { const d = new Date(s); return d.toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}); };
+const once = s => { const dk = Math.round((Date.now() - new Date(s)) / 60000); return dk < 1 ? "az önce" : dk < 60 ? dk + " dk önce" : Math.floor(dk/60) + " sa " + (dk%60) + " dk önce"; };
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function kaydet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function geriAl(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
+
+async function cek(ad){
+  const r = await fetch(BASE + ad + "?t=" + Date.now(), {cache:"no-store"});
+  if(!r.ok) throw new Error(r.status);
+  return r.json();
+}
+
+async function yukle(elle){
+  if(elle) document.getElementById("durumYazi").textContent = "Yenileniyor…";
+  try{
+    const [d, g, l, i] = await Promise.all([cek("durum.json"), cek("gecmis.json"), cek("gunluk.json"), cek("islemler.json")]);
+    D = d; G = g; L = l; I = i;
+    kaydet("ns_veri", {D, G, L, I});
+    document.getElementById("dot").classList.remove("off");
+  }catch(e){
+    const c = geriAl("ns_veri");
+    if(c && !D){ ({D, G, L, I} = c); }
+    document.getElementById("dot").classList.add("off");
+    document.getElementById("durumYazi").textContent = "İnternet yok, son kayıt gösteriliyor";
+    if(!D){ document.getElementById("liste").innerHTML = '<div class="empty">Bağlanamadım. İnterneti kontrol edip ↻ Yenile\'ye bas.</div>'; return; }
+  }
+  ciz();
+}
+
+function ciz(){
+  if(!D) return;
+  if(!document.getElementById("dot").classList.contains("off"))
+    document.getElementById("durumYazi").textContent = "Son tur: " + once(D.guncelleme) + " · " + D.tur_sayisi + " tur";
+  sayac(); ticker(); yaris(); grafik(); gunluk(); fiyatlar();
+}
+
+function sayac(){
+  const bit = new Date(D.bitis), bas = new Date(D.baslangic);
+  let ms = Math.max(0, bit - Date.now());
+  const g = Math.floor(ms/864e5), s = Math.floor(ms%864e5/36e5), d = Math.floor(ms%36e5/6e4), sn = Math.floor(ms%6e4/1e3);
+  document.getElementById("cd").innerHTML = [[g,"gün"],[s,"saat"],[d,"dakika"],[sn,"saniye"]]
+    .map(([v,t]) => `<div class="cd num"><b>${String(v).padStart(2,"0")}</b><small>${t}</small></div>`).join("");
+  const gecen = Math.min(100, (Date.now()-bas)/(bit-bas)*100);
+  document.getElementById("sub").textContent = D.bitti ? "Yarış bitti 🏆" : `29 Aralık 23:59'a kadar · yarışın %${fmt(gecen,1)}'i geçti`;
+}
+
+function ticker(){
+  const f = D.fiyatlar || {};
+  const h = Object.keys(f).map(k => `<span>${AD[k]} <b>${fmt(f[k].sat, k==="BIST"?0:2)}</b> <span class="${sinif(f[k].gunluk)}">${yuzde(f[k].gunluk)}</span></span>`).join("");
+  document.getElementById("ticker").innerHTML = h + h;
+}
+
+function yaris(){
+  const s = [...D.botlar].sort((a,b) => b.deger - a.deger);
+  const lider = s[0];
+  document.getElementById("winner").innerHTML = D.bitti
+    ? `<div class="winner">🏆 Kazanan<br><b>${lider.emoji} ${esc(lider.ad)}</b><br><span class="num">${tl(lider.deger)} (${yuzde(lider.kar_yuzde)})</span></div>` : "";
+  document.getElementById("liste").innerHTML = s.map((b, i) => {
+    const dag = Object.entries(b.dagilim || {}).sort((a,c) => c[1]-a[1]);
+    const bar = dag.map(([k,v]) => `<i style="width:${v}%;background:${RENK_V[k]||"#666"}"></i>`).join("");
+    const leg = dag.map(([k,v]) => `<span><em style="background:${RENK_V[k]||"#666"}"></em>${AD[k]||k} %${fmt(v,0)}</span>`).join("");
+    const sonIs = I.filter(x => x.bot === b.id).slice(-5).reverse().map(x =>
+      `<div class="kv"><span><span class="tag ${x.tur}">${x.tur}</span>${AD[x.varlik]}</span><b class="num">${tl(x.tutar)}</b></div>`).join("") || '<div class="kv">Henüz işlem yok</div>';
+    return `<div class="card ${i===0&&!D.bitti?"lead":""} ${acik.has(b.id)?"open":""}" onclick="ac('${b.id}')">
+      ${i===0?'<span class="crown">👑</span>':""}
+      <div class="row">
+        <div class="rank">${i+1}</div>
+        <div class="emo">${b.emoji}</div>
+        <div style="min-width:0;flex:1">
+          <div class="name">${esc(b.ad)}</div>
+          <div class="think">${esc(b.dusunce || "")}</div>
+        </div>
+        <div class="val num"><b>${fmt(b.deger,0)} ₺</b><span class="${sinif(b.kar)}">${b.kar>=0?"+":""}${fmt(b.kar,0)} ₺ · ${yuzde(b.kar_yuzde)}</span></div>
+      </div>
+      <div class="bar">${bar}</div>
+      <div class="legend">${leg}</div>
+      <div class="detail">
+        <div style="margin-bottom:8px">${esc(b.aciklama)}</div>
+        <div class="kv"><span>En yüksek</span><b class="num">${tl(b.zirve)}</b></div>
+        <div class="kv"><span>En düşük</span><b class="num">${tl(b.dip)}</b></div>
+        <div class="kv"><span>İşlem sayısı</span><b>${b.islem_sayisi||0}</b></div>
+        <div class="kv"><span>Son düşünce</span><b>${b.dusunce_zamani?once(b.dusunce_zamani):"-"}</b></div>
+        <h2 style="margin:10px 0 4px">Son işlemler</h2>${sonIs}
+      </div>
+    </div>`;
+  }).join("");
+}
+function ac(id){ acik.has(id) ? acik.delete(id) : acik.add(id); yaris(); }
+
+function dilim(){
+  if(!G || !G.t.length) return null;
+  const t = G.t.map(x => new Date(x).getTime());
+  let i0 = 0;
+  if(aralik){ const sinir = Date.now() - aralik*36e5; i0 = Math.max(0, t.findIndex(x => x >= sinir)); }
+  return {t: t.slice(i0), i0};
+}
+
+function cizgi(cv, seriler, baz){
+  if(!cv.dataset.h) cv.dataset.h = cv.getAttribute("height");
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth || 340, H = +cv.dataset.h;
+  if(!cv.clientWidth) return;
+  cv.width = W*dpr; cv.style.height = H+"px"; cv.height = H*dpr;
+  const c = cv.getContext("2d"); c.scale(dpr,dpr); c.clearRect(0,0,W,H);
+  const hepsi = seriler.flatMap(s => s.v).filter(v => v!=null);
+  if(baz!=null) hepsi.push(baz);
+  if(hepsi.length < 1) { c.fillStyle="#8a98a8"; c.fillText("Veri birikiyor…", 10, 20); return; }
+  let mn = Math.min(...hepsi), mx = Math.max(...hepsi);
+  if(mx-mn < mx*0.001){ mn -= mx*0.001; mx += mx*0.001; }
+  const pad = (mx-mn)*0.08; mn -= pad; mx += pad;
+  const L0 = 58, R0 = 8, T0 = 10, B0 = 24, n = seriler[0].v.length;
+  const X = i => L0 + (n<=1 ? (W-L0-R0)/2 : i*(W-L0-R0)/(n-1));
+  const Y = v => T0 + (1-(v-mn)/(mx-mn))*(H-T0-B0);
+  c.font = "11px system-ui"; c.fillStyle = "#8a98a8"; c.strokeStyle = "#1c2632"; c.lineWidth = 1;
+  for(let k=0;k<=4;k++){
+    const v = mn + (mx-mn)*k/4, y = Y(v);
+    c.beginPath(); c.moveTo(L0,y); c.lineTo(W-R0,y); c.stroke();
+    c.fillText(fmt(v, v<100?2:0), 4, y+4);
+  }
+  if(baz!=null){ c.setLineDash([4,4]); c.strokeStyle="#5b6b7d"; c.beginPath(); c.moveTo(L0,Y(baz)); c.lineTo(W-R0,Y(baz)); c.stroke(); c.setLineDash([]); }
+  const ts = dilim().t;
+  if(ts.length){
+    c.fillStyle = "#8a98a8";
+    [...new Set([0, Math.floor((ts.length-1)/2), ts.length-1])].forEach((i,j,arr) => { if(arr.length===1) j=1;
+      const d = new Date(ts[i]); const s = d.toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+      const w = c.measureText(s).width; let x = X(i) - (j===0?0:j===2?w:w/2);
+      c.fillText(s, Math.max(L0, x), H-6);
+    });
+  }
+  seriler.forEach(s => {
+    c.strokeStyle = s.r; c.lineWidth = 2.2; c.beginPath(); let bas = false;
+    s.v.forEach((v,i) => { if(v==null) return; bas ? c.lineTo(X(i),Y(v)) : c.moveTo(X(i),Y(v)); bas = true; });
+    c.stroke();
+    const son = s.v[s.v.length-1];
+    if(son!=null){ c.fillStyle = s.r; c.beginPath(); c.arc(X(n-1),Y(son),3.5,0,7); c.fill(); }
+  });
+}
+
+function grafik(){
+  const d = dilim(); if(!d) return;
+  const ser = D.botlar.map(b => ({r:b.renk, v:(G.botlar[b.id]||[]).slice(d.i0)}));
+  cizgi(document.getElementById("cv"), ser, D.baslangic_para);
+  document.getElementById("cvLeg").innerHTML = D.botlar.map(b => `<span><em style="background:${b.renk}"></em>${b.emoji} ${esc(b.ad)}</span>`).join("");
+  document.getElementById("fsec").innerHTML = Object.keys(G.fiyat).map(k => `<button class="chip ${k===fiyatSecim?"on":""}" onclick="fiyatSecim='${k}';grafik()">${AD[k]||k}</button>`).join("");
+  cizgi(document.getElementById("cv2"), [{r:RENK_V[fiyatSecim]||"#fff", v:(G.fiyat[fiyatSecim]||[]).slice(d.i0)}], null);
+}
+
+function gunluk(){
+  const bot = Object.fromEntries(D.botlar.map(b => [b.id, b]));
+  const sec = [["hepsi","Hepsi"],["islem","Sadece işlemler"],...D.botlar.map(b => [b.id, b.emoji+" "+b.ad])];
+  document.getElementById("gfiltre").innerHTML = sec.map(([k,t]) => `<button class="chip ${gFiltre===k?"on":""}" onclick="gFiltre='${k}';gunluk()">${esc(t)}</button>`).join("");
+  let olaylar = [
+    ...L.map(x => ({...x, tip: x.tur})),
+    ...I.map(x => ({t:x.t, bot:x.bot, tip:"islem", x}))
+  ];
+  if(gFiltre === "islem") olaylar = olaylar.filter(o => o.tip === "islem");
+  else if(gFiltre !== "hepsi") olaylar = olaylar.filter(o => o.bot === gFiltre);
+  olaylar.sort((a,b) => new Date(b.t) - new Date(a.t));
+  olaylar = olaylar.slice(0, 250);
+  document.getElementById("gunluk").innerHTML = olaylar.map(o => {
+    const b = bot[o.bot];
+    const kim = b ? `${b.emoji} <b>${esc(b.ad)}</b> · ` : "";
+    if(o.tip === "islem"){
+      const x = o.x;
+      return `<div class="log"><div class="t">${kim}${tarih(o.t)}</div><span class="tag ${x.tur}">${x.tur}</span><b>${AD[x.varlik]}</b> · <span class="num">${tl(x.tutar)}</span> <span style="color:var(--dim)">(${fmt(x.miktar, x.miktar<1?6:2)} adet @ ${fmt(x.fiyat)})</span><div style="color:var(--dim);margin-top:3px">${esc(x.neden)}</div></div>`;
+    }
+    return `<div class="log ${o.tip==="rapor"?"rapor":""}"><div class="t">${kim}${tarih(o.t)}</div>${esc(o.metin)}</div>`;
+  }).join("") || '<div class="empty">Henüz not yok</div>';
+}
+
+function fiyatlar(){
+  const f = D.fiyatlar || {};
+  document.getElementById("fiyatlar").innerHTML = Object.keys(f).map(k => `
+    <div class="price"><div><div class="n">${AD[k]}</div><div class="s num">Alış ${fmt(f[k].sat)} · Satış ${fmt(f[k].al)}</div></div>
+    <div class="num" style="text-align:right"><b>${fmt(f[k].al, k==="BIST"?0:2)}</b><div class="${sinif(f[k].gunluk)}" style="font-size:12px">${yuzde(f[k].gunluk)}</div></div></div>`).join("");
+}
+
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x===b));
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.id === "t-"+b.dataset.t));
+  if(b.dataset.t === "grafik") grafik();
+  window.scrollTo(0,0);
+});
+document.querySelectorAll("#aralik .chip").forEach(b => b.onclick = () => {
+  aralik = +b.dataset.s;
+  document.querySelectorAll("#aralik .chip").forEach(x => x.classList.toggle("on", x===b));
+  grafik();
+});
+window.addEventListener("resize", () => grafik());
+
+const c0 = geriAl("ns_veri"); if(c0){ ({D, G, L, I} = c0); ciz(); }
+yukle();
+setInterval(yukle, 60000);
+setInterval(() => { if(D){ sayac(); document.getElementById("durumYazi").textContent.startsWith("Son tur") && (document.getElementById("durumYazi").textContent = "Son tur: " + once(D.guncelleme) + " · " + D.tur_sayisi + " tur"); } }, 1000);
+</script>
+</body>
+</html>
