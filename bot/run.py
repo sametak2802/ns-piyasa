@@ -12,6 +12,7 @@ import json
 import math
 import os
 import sys
+import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
@@ -64,10 +65,18 @@ def yaz(ad, veri):
     os.replace(tmp, yol)
 
 
-def getir(url, timeout=20):
-    req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.loads(r.read().decode("utf-8"))
+def getir(url, timeout=20, deneme=4):
+    """Bozuk/yarim JSON gelirse birkac kez yeniden dener."""
+    son = None
+    for i in range(deneme):
+        try:
+            req = urllib.request.Request(url, headers=UA)
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except Exception as e:
+            son = e
+            time.sleep(3 * (i + 1))
+    raise son
 
 
 def tl(x):

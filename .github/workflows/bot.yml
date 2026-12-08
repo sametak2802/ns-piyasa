@@ -1,12 +1,16 @@
 name: NS Piyasa Bot
 
+# GitHub'in zamanlayicisi yeni depolarda cok seyrek calisiyor.
+# Bu yuzden tek bir is ~5,5 saat boyunca her 5 dakikada bir tur atar,
+# bitince kendini yeniden baslatir. Saatlik zamanlayici sadece yedek.
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "7 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: ns-piyasa-bot
@@ -15,16 +19,31 @@ concurrency:
 jobs:
   tur:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
-      - name: Botlar karar veriyor
-        run: python3 bot/run.py
-      - name: Deftere yaz
+
+      - name: Botlar 5 dakikada bir karar veriyor
         run: |
           git config user.name "NS Piyasa Bot"
           git config user.email "bot@users.noreply.github.com"
-          git add data
-          if git diff --cached --quiet; then echo "Değişiklik yok"; exit 0; fi
-          git commit -q -m "Tur $(TZ=Europe/Istanbul date '+%d.%m %H:%M')"
-          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
+          BASLA=$(date +%s)
+          while [ $(( $(date +%s) - BASLA )) -lt 19800 ]; do
+            git pull -q --rebase || true
+            python3 bot/run.py || echo "Tur hatası, devam ediyorum"
+            git add data
+            if ! git diff --cached --quiet; then
+              git commit -q -m "Tur $(TZ=Europe/Istanbul date '+%d.%m %H:%M')"
+              for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
+            fi
+            if grep -q '"bitti":true' data/durum.json 2>/dev/null; then echo "Yarış bitti"; exit 0; fi
+            sleep 300
+          done
+
+      - name: Kendini yeniden başlat
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if grep -q '"bitti":true' data/durum.json 2>/dev/null; then exit 0; fi
+          gh workflow run bot.yml --ref main || true
